@@ -1,0 +1,46 @@
+[project]
+name = "schema-lab"
+version = "0.1.0"
+description = "LLMOps laboratory for structured output reliability and drift detection."
+requires-python = ">=3.11"
+authors = [
+  { name = "Muhammet Ali Varlik", email = "iletisim.muhammetalivarlik@gmail.com" }
+]
+
+dependencies = [
+  "pydantic>=2.0",
+  "python-dotenv",
+  "requests",
+  "mlflow>=2.15,<3",
+  "langchain>=0.3,<0.4",
+  "langchain-core>=0.3,<0.4",
+  "langchain-ollama>=0.1.0",
+  "streamlit>=1.32.0",
+  "prometheus-client>=0.20.0",
+  "pandas",
+  "tqdm",
+  "llmops-common"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "ruff",
+  "black",
+  "mypy"
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.hatch.metadata]
+allow-direct-references = true

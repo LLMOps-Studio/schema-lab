@@ -1,0 +1,44 @@
+{
+  "title": "LLMOps: Schema Drift & Reliability",
+  "tags": ["llmops", "schema-lab"],
+  "timezone": "browser",
+  "panels": [
+    {
+      "type": "gauge",
+      "title": "CV Extraction Success Rate",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "cv_extraction_success_rate", "legendFormat": "Success Rate" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 0.7 },
+              { "color": "green", "value": 0.9 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Schema Validation Errors (Drift)",
+      "gridPos": { "h": 8, "w": 16, "x": 8, "y": 0 },
+      "targets": [
+        { "expr": "rate(cv_schema_error_count[1m])", "legendFormat": "{{error_type}}" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Total Processed CVs",
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "cv_processed_total", "legendFormat": "Processed" }
+      ]
+    }
+  ]
+}
