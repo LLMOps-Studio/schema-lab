@@ -1,0 +1,302 @@
+[
+    {
+        "id": "cv_000",
+        "scenario": "standard",
+        "text": "Resume\nName: John Miller\nExperience: 1 years working in tech.\nSkills: Kubernetes, Machine Learning, React\nEducation: MSc Data Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_001",
+        "scenario": "noisy_text",
+        "text": "My name is David Garcia. I love playing guitar and walking my dog on weekends. By the way, I studied High School Diploma. My favorite color is blue. Professionally, I have 7 yrs of exp. I'm good at Java, Kubernetes, React.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_002",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: David Davis\nDegree: MSc Data Science\nTechnical Proficiencies: Agile, Python, C++.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_003",
+        "scenario": "noisy_text",
+        "text": "My name is Michael Davis. I love playing guitar and walking my dog on weekends. By the way, I studied High School Diploma. My favorite color is blue. Professionally, I have 9 yrs of exp. I'm good at Java.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_004",
+        "scenario": "standard",
+        "text": "Resume\nName: Jane Wilson\nExperience: 8 years working in tech.\nSkills: React, Machine Learning, Kubernetes, AWS, Java\nEducation: PhD in Physics.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_005",
+        "scenario": "noisy_text",
+        "text": "My name is Alex Davis. I love playing guitar and walking my dog on weekends. By the way, I studied PhD in Physics. My favorite color is blue. Professionally, I have 14 yrs of exp. I'm good at Java, React, Docker, Machine Learning, C++.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_006",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Sarah Doe\nDegree: BSc Computer Science\nTechnical Proficiencies: Java.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_007",
+        "scenario": "standard",
+        "text": "Resume\nName: David Brown\nExperience: 13 years working in tech.\nSkills: Java, Agile, AWS\nEducation: MSc Data Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_008",
+        "scenario": "standard",
+        "text": "Resume\nName: John Davis\nExperience: 6 years working in tech.\nSkills: React, Kubernetes, Agile, C++\nEducation: PhD in Physics.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_009",
+        "scenario": "standard",
+        "text": "Resume\nName: Maria Miller\nExperience: 0 years working in tech.\nSkills: Python, AWS, C++\nEducation: PhD in Physics.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_010",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Jane Davis\nDegree: MSc Data Science\nTechnical Proficiencies: React.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_011",
+        "scenario": "standard",
+        "text": "Resume\nName: Alex Davis\nExperience: 12 years working in tech.\nSkills: Agile\nEducation: MSc Data Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_012",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Alex Smith\nDegree: BSc Computer Science\nTechnical Proficiencies: Java, SQL.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_013",
+        "scenario": "noisy_text",
+        "text": "My name is David Johnson. I love playing guitar and walking my dog on weekends. By the way, I studied High School Diploma. My favorite color is blue. Professionally, I have 10 yrs of exp. I'm good at Python, C++, Machine Learning, Java.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_014",
+        "scenario": "noisy_text",
+        "text": "My name is John Miller. I love playing guitar and walking my dog on weekends. By the way, I studied BSc Computer Science. My favorite color is blue. Professionally, I have 6 yrs of exp. I'm good at SQL, Machine Learning, Java, Python.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_015",
+        "scenario": "noisy_text",
+        "text": "My name is John Johnson. I love playing guitar and walking my dog on weekends. By the way, I studied BSc Computer Science. My favorite color is blue. Professionally, I have 7 yrs of exp. I'm good at Kubernetes, Machine Learning, AWS, Agile, C++.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_016",
+        "scenario": "noisy_text",
+        "text": "My name is Sarah Garcia. I love playing guitar and walking my dog on weekends. By the way, I studied B.A. Business. My favorite color is blue. Professionally, I have 2 yrs of exp. I'm good at AWS, Java, Kubernetes, Machine Learning.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_017",
+        "scenario": "noisy_text",
+        "text": "My name is Alex Johnson. I love playing guitar and walking my dog on weekends. By the way, I studied MSc Data Science. My favorite color is blue. Professionally, I have 6 yrs of exp. I'm good at Machine Learning, Agile.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_018",
+        "scenario": "noisy_text",
+        "text": "My name is John Wilson. I love playing guitar and walking my dog on weekends. By the way, I studied BSc Computer Science. My favorite color is blue. Professionally, I have 5 yrs of exp. I'm good at React, Agile, Kubernetes, Machine Learning.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_019",
+        "scenario": "missing_education",
+        "text": "Hi, I am Maria Brown. I have been working for 0 years. I know how to use AWS. Hire me!",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_020",
+        "scenario": "missing_education",
+        "text": "Hi, I am Michael Miller. I have been working for 3 years. I know how to use C++, AWS, React, Machine Learning, Kubernetes. Hire me!",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_021",
+        "scenario": "standard",
+        "text": "Resume\nName: Michael Brown\nExperience: 2 years working in tech.\nSkills: SQL\nEducation: High School Diploma.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_022",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Maria Wilson\nDegree: High School Diploma\nTechnical Proficiencies: Machine Learning.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_023",
+        "scenario": "noisy_text",
+        "text": "My name is David Brown. I love playing guitar and walking my dog on weekends. By the way, I studied MSc Data Science. My favorite color is blue. Professionally, I have 1 yrs of exp. I'm good at Python.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_024",
+        "scenario": "standard",
+        "text": "Resume\nName: David Smith\nExperience: 1 years working in tech.\nSkills: Python, C++, SQL\nEducation: B.A. Business.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_025",
+        "scenario": "missing_education",
+        "text": "Hi, I am David Smith. I have been working for 5 years. I know how to use C++, SQL, Machine Learning, AWS. Hire me!",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_026",
+        "scenario": "noisy_text",
+        "text": "My name is Jane Miller. I love playing guitar and walking my dog on weekends. By the way, I studied BSc Computer Science. My favorite color is blue. Professionally, I have 7 yrs of exp. I'm good at AWS, Python, Kubernetes.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_027",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Michael Garcia\nDegree: BSc Computer Science\nTechnical Proficiencies: AWS.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_028",
+        "scenario": "noisy_text",
+        "text": "My name is Jane Smith. I love playing guitar and walking my dog on weekends. By the way, I studied MSc Data Science. My favorite color is blue. Professionally, I have 15 yrs of exp. I'm good at Kubernetes, React.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_029",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: John Miller\nDegree: B.A. Business\nTechnical Proficiencies: Python, Docker.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_030",
+        "scenario": "missing_education",
+        "text": "Hi, I am Maria Wilson. I have been working for 4 years. I know how to use Machine Learning, SQL, AWS, React. Hire me!",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_031",
+        "scenario": "standard",
+        "text": "Resume\nName: Sarah Miller\nExperience: 3 years working in tech.\nSkills: Kubernetes, AWS, Python\nEducation: BSc Computer Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_032",
+        "scenario": "noisy_text",
+        "text": "My name is Jane Johnson. I love playing guitar and walking my dog on weekends. By the way, I studied PhD in Physics. My favorite color is blue. Professionally, I have 4 yrs of exp. I'm good at Docker, Kubernetes, C++.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_033",
+        "scenario": "standard",
+        "text": "Resume\nName: Michael Johnson\nExperience: 11 years working in tech.\nSkills: Machine Learning, C++, Kubernetes\nEducation: BSc Computer Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_034",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: John Miller\nDegree: High School Diploma\nTechnical Proficiencies: Agile, C++, Java.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_035",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: John Brown\nDegree: High School Diploma\nTechnical Proficiencies: Java, React, Agile, SQL.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_036",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Jane Johnson\nDegree: High School Diploma\nTechnical Proficiencies: Java, Docker.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_037",
+        "scenario": "standard",
+        "text": "Resume\nName: Emma Smith\nExperience: 14 years working in tech.\nSkills: Java\nEducation: B.A. Business.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_038",
+        "scenario": "standard",
+        "text": "Resume\nName: Emma Wilson\nExperience: 11 years working in tech.\nSkills: Java\nEducation: PhD in Physics.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_039",
+        "scenario": "standard",
+        "text": "Resume\nName: Sarah Miller\nExperience: 3 years working in tech.\nSkills: Docker, SQL, Python\nEducation: MSc Data Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_040",
+        "scenario": "noisy_text",
+        "text": "My name is David Smith. I love playing guitar and walking my dog on weekends. By the way, I studied BSc Computer Science. My favorite color is blue. Professionally, I have 15 yrs of exp. I'm good at SQL.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_041",
+        "scenario": "noisy_text",
+        "text": "My name is Sarah Garcia. I love playing guitar and walking my dog on weekends. By the way, I studied MSc Data Science. My favorite color is blue. Professionally, I have 14 yrs of exp. I'm good at Docker.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_042",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Maria Brown\nDegree: PhD in Physics\nTechnical Proficiencies: Machine Learning, Python, Docker.",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_043",
+        "scenario": "standard",
+        "text": "Resume\nName: John Smith\nExperience: 10 years working in tech.\nSkills: Kubernetes, Java, Machine Learning, React, Agile\nEducation: MSc Data Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_044",
+        "scenario": "noisy_text",
+        "text": "My name is Jane Wilson. I love playing guitar and walking my dog on weekends. By the way, I studied MSc Data Science. My favorite color is blue. Professionally, I have 14 yrs of exp. I'm good at Java, AWS, Kubernetes.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_045",
+        "scenario": "standard",
+        "text": "Resume\nName: Michael Wilson\nExperience: 4 years working in tech.\nSkills: AWS, Agile\nEducation: B.A. Business.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_046",
+        "scenario": "missing_education",
+        "text": "Hi, I am Maria Wilson. I have been working for 8 years. I know how to use C++, Java. Hire me!",
+        "expected_status": "MISSING_FIELD"
+    },
+    {
+        "id": "cv_047",
+        "scenario": "standard",
+        "text": "Resume\nName: Sarah Johnson\nExperience: 8 years working in tech.\nSkills: React\nEducation: High School Diploma.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_048",
+        "scenario": "standard",
+        "text": "Resume\nName: Sarah Miller\nExperience: 5 years working in tech.\nSkills: AWS, Python, SQL, React\nEducation: BSc Computer Science.",
+        "expected_status": "PASS"
+    },
+    {
+        "id": "cv_049",
+        "scenario": "missing_experience",
+        "text": "Candidate Profile\nName: Emma Doe\nDegree: B.A. Business\nTechnical Proficiencies: SQL, C++.",
+        "expected_status": "MISSING_FIELD"
+    }
+]
