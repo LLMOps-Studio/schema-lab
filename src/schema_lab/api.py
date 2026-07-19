@@ -2,10 +2,11 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Dict, Any
+from typing import Dict, Any, List, Optional
 
 # Assuming this is your core agent for extraction
-from schema_lab.extraction.agent import CVExtractionAgent 
+from schema_lab.extraction.agent import CVExtractionAgent
+from schema_lab.schemas.dynamic_schema import SchemaFieldSpec, build_dynamic_schema
 
 app = FastAPI(
     title="Schema Lab API",
@@ -27,6 +28,10 @@ app.add_middleware(
 
 class ExtractionRequest(BaseModel):
     raw_text: str
+    # Optional -- when omitted, extraction falls back to the built-in
+    # CVSchema exactly as before (backward compatible). When provided, the
+    # LLM is constrained to this schema instead.
+    schema_fields: Optional[List[SchemaFieldSpec]] = None
 
 @app.get("/health")
 def health_check():
@@ -35,17 +40,31 @@ def health_check():
 
 @app.post("/extract", summary="Extract structured data from raw text")
 def extract_data(request: ExtractionRequest) -> Dict[str, Any]:
-    """Runs the LLM extraction agent to parse raw text into a validated JSON schema."""
+    """Runs the LLM extraction agent to parse raw text into a validated JSON schema.
+
+    If request.schema_fields is supplied, extraction is constrained to that
+    user-defined schema instead of the built-in CV schema.
+    """
     try:
-        agent = CVExtractionAgent()
+        if request.schema_fields is not None:
+            try:
+                dynamic_schema = build_dynamic_schema(request.schema_fields)
+            except ValueError as e:
+                raise HTTPException(status_code=422, detail=str(e))
+            agent = CVExtractionAgent(schema=dynamic_schema)
+        else:
+            agent = CVExtractionAgent()
+
         results = agent.extract(text=request.raw_text)
-        
+
         # Handle both Pydantic models and raw dicts gracefully
         parsed_results = results.model_dump() if hasattr(results, 'model_dump') else results
-        
+
         return {
             "status": "success",
             "extracted_data": parsed_results
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Schema extraction failed: {str(e)}")
