@@ -1,16 +1,25 @@
+from typing import Optional, Type
+
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
-from pydantic import ValidationError
+from pydantic import BaseModel
 
 from schema_lab.schemas.cv_schema import CVSchema
 from llmops_common.config.settings import settings
 
 class CVExtractionAgent:
     """
-    Agent responsible for converting unstructured CV text into validated JSON data.
+    Agent responsible for converting unstructured text into validated JSON data.
     Uses LangChain's structured output capabilities.
+
+    Defaults to the hardcoded CVSchema for backward compatibility, but accepts
+    any Pydantic model -- e.g. one built at request time by
+    schema_lab.schemas.dynamic_schema.build_dynamic_schema() from a
+    user-supplied field list -- so this isn't locked to resumes.
     """
-    def __init__(self):
+    def __init__(self, schema: Optional[Type[BaseModel]] = None):
+        self.schema = schema or CVSchema
+
         # Initializing the LangChain ChatOllama client using global LLMOps settings
         self.llm = ChatOllama(
             base_url=settings.OLLAMA_HOST,
@@ -19,19 +28,19 @@ class CVExtractionAgent:
         )
         
         # Enforcing the JSON schema
-        self.structured_llm = self.llm.with_structured_output(CVSchema)
+        self.structured_llm = self.llm.with_structured_output(self.schema)
         
         # Defining the extraction prompt
         self.prompt = ChatPromptTemplate.from_messages([
-            ("system", "You are an expert HR data extraction algorithm. Extract the exact required information from the given CV text. "
+            ("system", "You are an expert data extraction algorithm. Extract the exact required information from the given text. "
                        "You must adhere strictly to the provided JSON schema. If a field is ambiguous, make a logical inference based on the text."),
-            ("human", "Extract data from the following CV:\n\n{text}")
+            ("human", "Extract data from the following text:\n\n{text}")
         ])
         
         # Assembling the LangChain pipeline
         self.chain = self.prompt | self.structured_llm
 
-    def extract(self, text: str) -> CVSchema:
+    def extract(self, text: str) -> BaseModel:
         """
         Executes the extraction chain on the provided text.
         Raises ValidationError if the LLM output drifts from the schema.
