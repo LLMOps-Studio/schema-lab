@@ -7,8 +7,9 @@ arbitrary schema and get LLM-structured-output extraction against it,
 while CVSchema itself stays as the default/backward-compatible fallback
 and untouched by this change (see tests/test_schema.py).
 """
+
 from enum import Enum
-from typing import Any, List, Optional, Type
+from typing import Any
 
 from pydantic import BaseModel, Field, create_model
 
@@ -26,7 +27,7 @@ _TYPE_MAP: dict[FieldType, Any] = {
     FieldType.INTEGER: int,
     FieldType.NUMBER: float,
     FieldType.BOOLEAN: bool,
-    FieldType.STRING_LIST: List[str],
+    FieldType.STRING_LIST: list[str],
 }
 
 
@@ -42,8 +43,8 @@ class SchemaFieldSpec(BaseModel):
 
 
 def build_dynamic_schema(
-    fields: List[SchemaFieldSpec], model_name: str = "DynamicExtractionSchema"
-) -> Type[BaseModel]:
+    fields: list[SchemaFieldSpec], model_name: str = "DynamicExtractionSchema"
+) -> type[BaseModel]:
     """Turns a list of field specs into a real Pydantic model class.
 
     Raises ValueError on an empty field list or duplicate field names --
@@ -63,8 +64,11 @@ def build_dynamic_schema(
         py_type = _TYPE_MAP[spec.type]
         default = ... if spec.required else None
         if not spec.required:
-            py_type = Optional[py_type]
+            py_type = py_type | None
 
-        field_defs[spec.name] = (py_type, Field(default=default, description=spec.description))
+        field_defs[spec.name] = (
+            py_type,
+            Field(default=default, description=spec.description),
+        )
 
     return create_model(model_name, **field_defs)  # type: ignore[call-overload]

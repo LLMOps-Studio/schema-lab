@@ -17,7 +17,9 @@ def test_builds_model_with_correct_fields_and_types():
     ]
     Model = build_dynamic_schema(fields, model_name="InvoiceSchema")
 
-    instance = Model(invoice_number="INV-001", total_amount=125.5, line_items=["a", "b"])
+    instance = Model(
+        invoice_number="INV-001", total_amount=125.5, line_items=["a", "b"]
+    )
     assert instance.invoice_number == "INV-001"
     assert instance.total_amount == 125.5
     assert instance.line_items == ["a", "b"]
@@ -25,7 +27,9 @@ def test_builds_model_with_correct_fields_and_types():
 
 
 def test_required_field_missing_raises_validation_error():
-    Model = build_dynamic_schema([SchemaFieldSpec(name="total_amount", type=FieldType.NUMBER)])
+    Model = build_dynamic_schema(
+        [SchemaFieldSpec(name="total_amount", type=FieldType.NUMBER)]
+    )
     with pytest.raises(ValidationError):
         Model()
 
@@ -34,7 +38,9 @@ def test_optional_field_defaults_to_none():
     Model = build_dynamic_schema(
         [
             SchemaFieldSpec(name="required_field", type=FieldType.STRING),
-            SchemaFieldSpec(name="optional_field", type=FieldType.STRING, required=False),
+            SchemaFieldSpec(
+                name="optional_field", type=FieldType.STRING, required=False
+            ),
         ]
     )
     instance = Model(required_field="x")
