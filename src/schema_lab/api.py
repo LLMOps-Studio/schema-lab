@@ -3,10 +3,12 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from llmops_common.observability.instrumentation import instrument_app
 from pydantic import BaseModel
 
 # Assuming this is your core agent for extraction
 from schema_lab.extraction.agent import CVExtractionAgent
+from schema_lab.monitoring.metrics import record_extraction_result
 from schema_lab.schemas.dynamic_schema import SchemaFieldSpec, build_dynamic_schema
 
 app = FastAPI(
@@ -14,6 +16,7 @@ app = FastAPI(
     description="LLMOps laboratory for structured data extraction and schema validation.",
     version="0.1.0",
 )
+instrument_app(app)
 
 # Enable CORS for the Vite frontend
 app.add_middleware(
@@ -65,10 +68,14 @@ def extract_data(request: ExtractionRequest) -> dict[str, Any]:
             results.model_dump() if hasattr(results, "model_dump") else results
         )
 
+        record_extraction_result(success=True)
         return {"status": "success", "extracted_data": parsed_results}
     except HTTPException:
+        # An invalid schema_fields definition (422) never reached a real
+        # extraction attempt, so it isn't counted as a processed document.
         raise
     # Any other failure (LLM error, schema validation, etc.) should be a clean
     # 500 with the reason, not an unhandled exception crashing the request.
     except Exception as e:  # noqa: BLE001
+        record_extraction_result(success=False, error_msg=str(e))
         raise HTTPException(status_code=500, detail=f"Schema extraction failed: {e!s}")
