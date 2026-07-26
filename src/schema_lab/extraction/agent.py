@@ -1,11 +1,10 @@
-from typing import Optional, Type
-
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
+from llmops_common.config.settings import settings
 from pydantic import BaseModel
 
 from schema_lab.schemas.cv_schema import CVSchema
-from llmops_common.config.settings import settings
+
 
 class CVExtractionAgent:
     """
@@ -17,26 +16,34 @@ class CVExtractionAgent:
     schema_lab.schemas.dynamic_schema.build_dynamic_schema() from a
     user-supplied field list -- so this isn't locked to resumes.
     """
-    def __init__(self, schema: Optional[Type[BaseModel]] = None):
+
+    def __init__(self, schema: type[BaseModel] | None = None):
         self.schema = schema or CVSchema
 
         # Initializing the LangChain ChatOllama client using global LLMOps settings
         self.llm = ChatOllama(
             base_url=settings.OLLAMA_HOST,
             model=settings.OLLAMA_DEFAULT_MODEL,
-            temperature=0.0,  
+            temperature=0.0,
         )
-        
+
         # Enforcing the JSON schema
         self.structured_llm = self.llm.with_structured_output(self.schema)
-        
+
         # Defining the extraction prompt
-        self.prompt = ChatPromptTemplate.from_messages([
-            ("system", "You are an expert data extraction algorithm. Extract the exact required information from the given text. "
-                       "You must adhere strictly to the provided JSON schema. If a field is ambiguous, make a logical inference based on the text."),
-            ("human", "Extract data from the following text:\n\n{text}")
-        ])
-        
+        self.prompt = ChatPromptTemplate.from_messages(
+            [
+                (
+                    "system",
+                    (
+                        "You are an expert data extraction algorithm. Extract the exact required information from the given text. "
+                        "You must adhere strictly to the provided JSON schema. If a field is ambiguous, make a logical inference based on the text."
+                    ),
+                ),
+                ("human", "Extract data from the following text:\n\n{text}"),
+            ]
+        )
+
         # Assembling the LangChain pipeline
         self.chain = self.prompt | self.structured_llm
 
@@ -49,6 +56,7 @@ class CVExtractionAgent:
             # The chain automatically parses the LLM output into the Pydantic model
             result = self.chain.invoke({"text": text})
             return result
-        except Exception as e:
-            # We catch and re-raise here to allow downstream batch processors to log the exact failure
+        # Any failure here (parsing, validation, LLM error) is schema drift from
+        # the caller's perspective; re-raise as one type for batch processors to catch.
+        except Exception as e:  # noqa: BLE001
             raise RuntimeError(f"Extraction failed or schema drift detected: {e}")
