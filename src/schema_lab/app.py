@@ -41,7 +41,6 @@ with st.sidebar:
     st.markdown("### Observability Links")
     st.markdown("[📊 Open Grafana Dashboard](http://localhost:3000)")
     st.markdown("[📈 Open MLflow Metrics](http://localhost:5000)")
-    st.markdown("[📡 Prometheus Endpoint](http://localhost:8080/metrics)")
 
     st.markdown("---")
     st.caption(
