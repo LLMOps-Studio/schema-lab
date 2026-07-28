@@ -4,6 +4,10 @@ from typing import Any
 
 import mlflow
 from llmops_common.logging.mlflow_logger import MLflowLogger
+from llmops_common.stats.proportions import (
+    format_proportion_with_ci,
+    wilson_score_interval,
+)
 from tqdm import tqdm
 
 from schema_lab.extraction.agent import CVExtractionAgent
@@ -95,9 +99,14 @@ class SchemaBatchProcessor:
 
         # Calculate final metrics
         success_rate = results["pass"] / results["total_processed"]
+        # Wilson interval, not a bare rate, since a single batch run is often
+        # too small a sample for a raw percentage to mean much on its own.
+        success_ci = wilson_score_interval(results["pass"], results["total_processed"])
 
         metrics = {
             "success_rate": success_rate,
+            "success_rate_ci_lower": success_ci.lower,
+            "success_rate_ci_upper": success_ci.upper,
             "pass_count": results["pass"],
             "missing_field_count": results["missing_field"],
             "wrong_type_count": results["wrong_type"],
@@ -108,8 +117,11 @@ class SchemaBatchProcessor:
         mlflow.log_metrics(metrics)
         self.mlflow_logger.end_trace()
 
+        success_rate_display = format_proportion_with_ci(
+            results["pass"], results["total_processed"]
+        )
         print("\n✅ Batch Validation Completed!")
-        print(f"📊 Extraction Success Rate: {success_rate * 100:.2f}%")
+        print(f"📊 Extraction Success Rate: {success_rate_display}")
         print(
             f"📉 Schema Drift Breakdown: Missing Fields ({results['missing_field']}), "
             f"Wrong Types ({results['wrong_type']}), Failures ({results['extraction_failed']})"

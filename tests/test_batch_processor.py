@@ -80,3 +80,6 @@ def test_run_batch_tallies_results_and_logs_to_mlflow(mock_mlflow, processor):
     logged_metrics = mock_mlflow.log_metrics.call_args[0][0]
     assert logged_metrics["pass_count"] == 1
     assert logged_metrics["success_rate"] == pytest.approx(1 / 3)
+    # Wilson CI bounds should bracket the raw rate, not just repeat it.
+    assert logged_metrics["success_rate_ci_lower"] < logged_metrics["success_rate"]
+    assert logged_metrics["success_rate_ci_upper"] > logged_metrics["success_rate"]

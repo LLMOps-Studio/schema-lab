@@ -60,3 +60,39 @@ def test_duplicate_field_names_raise_value_error():
                 SchemaFieldSpec(name="x", type=FieldType.INTEGER),
             ]
         )
+
+
+def test_enum_field_accepts_an_allowed_value():
+    Model = build_dynamic_schema(
+        [
+            SchemaFieldSpec(
+                name="signal", type=FieldType.ENUM, enum_values=["BUY", "SELL", "HOLD"]
+            )
+        ]
+    )
+    instance = Model(signal="BUY")
+    assert instance.signal == "BUY"
+
+
+def test_enum_field_rejects_an_out_of_vocabulary_value():
+    Model = build_dynamic_schema(
+        [
+            SchemaFieldSpec(
+                name="signal", type=FieldType.ENUM, enum_values=["BUY", "SELL", "HOLD"]
+            )
+        ]
+    )
+    with pytest.raises(ValidationError):
+        Model(signal="MAYBE")
+
+
+def test_enum_field_without_enum_values_raises_value_error():
+    with pytest.raises(ValidationError, match="enum_values is required"):
+        SchemaFieldSpec(name="signal", type=FieldType.ENUM)
+
+
+def test_non_enum_field_with_enum_values_raises_value_error():
+    with pytest.raises(ValidationError, match="only valid for an ENUM field"):
+        SchemaFieldSpec(
+            name="signal", type=FieldType.STRING, enum_values=["BUY", "SELL"]
+        )
