@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ from llmops_common.stats.proportions import (
 from tqdm import tqdm
 
 from schema_lab.extraction.agent import CVExtractionAgent
+from schema_lab.monitoring.latency import compute_latency_stats
 
 
 class SchemaBatchProcessor:
@@ -61,6 +63,42 @@ class SchemaBatchProcessor:
                 return "SCHEMA_MISMATCH"
         return "EXTRACTION_FAILED"
 
+    def _check_determinism(self, sample_text: str, n: int = 5) -> dict[str, Any]:
+        """
+        Re-runs extraction on the same input `n` times and measures how often
+        the output is identical -- a check on how deterministic the model's
+        structured output actually is in practice, independent of the
+        temperature=0.0 setting already configured in CVExtractionAgent.
+
+        Run once per batch (on one representative item), not once per
+        dataset item -- an N-way re-run for every item would multiply the
+        cost of the whole batch by N for little extra signal.
+        """
+        outputs = []
+        for _ in range(n):
+            try:
+                result = self.agent.extract(sample_text)
+                normalized = (
+                    result.model_dump() if hasattr(result, "model_dump") else result
+                )
+            # A failed run is just not a match to anything -- it shouldn't
+            # abort the determinism check itself.
+            except Exception:  # noqa: BLE001
+                normalized = None
+            outputs.append(normalized)
+
+        baseline = outputs[0]
+        matches = sum(1 for output in outputs if output == baseline)
+        ci = wilson_score_interval(matches, n)
+
+        return {
+            "determinism_matches": matches,
+            "determinism_n": n,
+            "determinism_rate": matches / n,
+            "determinism_rate_ci_lower": ci.lower,
+            "determinism_rate_ci_upper": ci.upper,
+        }
+
     def run_batch(self, run_name: str = "synthetic_batch_v1") -> dict[str, Any]:
         """
         Iterates over the dataset, attempts extraction, and tallies success/failure rates.
@@ -78,10 +116,12 @@ class SchemaBatchProcessor:
             "wrong_type": 0,
             "extraction_failed": 0,
         }
+        latencies_seconds: list[float] = []
 
         print(f"🚀 Starting Batch Processing for {len(dataset)} CVs...")
 
         for item in tqdm(dataset, desc="Extracting JSON"):
+            start = time.perf_counter()
             try:
                 # LLM execution & strict Pydantic validation
                 _ = self.agent.extract(item["text"])
@@ -96,12 +136,16 @@ class SchemaBatchProcessor:
                     results["wrong_type"] += 1
                 else:
                     results["extraction_failed"] += 1
+            finally:
+                latencies_seconds.append(time.perf_counter() - start)
 
         # Calculate final metrics
         success_rate = results["pass"] / results["total_processed"]
         # Wilson interval, not a bare rate, since a single batch run is often
         # too small a sample for a raw percentage to mean much on its own.
         success_ci = wilson_score_interval(results["pass"], results["total_processed"])
+        latency_stats = compute_latency_stats(latencies_seconds)
+        determinism = self._check_determinism(dataset[0]["text"])
 
         metrics = {
             "success_rate": success_rate,
@@ -111,6 +155,10 @@ class SchemaBatchProcessor:
             "missing_field_count": results["missing_field"],
             "wrong_type_count": results["wrong_type"],
             "critical_fail_count": results["extraction_failed"],
+            "latency_p50_seconds": latency_stats.p50,
+            "latency_p95_seconds": latency_stats.p95,
+            "latency_p99_seconds": latency_stats.p99,
+            **determinism,
         }
 
         # Log to MLflow
@@ -125,6 +173,13 @@ class SchemaBatchProcessor:
         print(
             f"📉 Schema Drift Breakdown: Missing Fields ({results['missing_field']}), "
             f"Wrong Types ({results['wrong_type']}), Failures ({results['extraction_failed']})"
+        )
+        print(
+            f"⏱️  Latency: p50={latency_stats.p50:.2f}s p95={latency_stats.p95:.2f}s "
+            f"p99={latency_stats.p99:.2f}s (n={latency_stats.n})"
+        )
+        print(
+            f"🔁 Determinism: {format_proportion_with_ci(determinism['determinism_matches'], determinism['determinism_n'])}"
         )
         print("🔗 Metrics successfully logged to MLflow.")
 
