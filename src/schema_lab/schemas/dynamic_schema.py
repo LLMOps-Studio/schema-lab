@@ -9,9 +9,9 @@ and untouched by this change (see tests/test_schema.py).
 """
 
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field, create_model
+from pydantic import BaseModel, Field, create_model, model_validator
 
 
 class FieldType(str, Enum):
@@ -20,6 +20,7 @@ class FieldType(str, Enum):
     NUMBER = "number"
     BOOLEAN = "boolean"
     STRING_LIST = "array"
+    ENUM = "enum"
 
 
 _TYPE_MAP: dict[FieldType, Any] = {
@@ -40,6 +41,20 @@ class SchemaFieldSpec(BaseModel):
         default="", description="Guides the LLM on what to extract for this field."
     )
     required: bool = True
+    enum_values: list[str] | None = Field(
+        default=None,
+        description="Allowed values for an ENUM field, e.g. ['BUY', 'SELL', 'HOLD'].",
+    )
+
+    @model_validator(mode="after")
+    def _enum_values_required_for_enum_type(self) -> "SchemaFieldSpec":
+        if self.type == FieldType.ENUM and not self.enum_values:
+            raise ValueError(
+                "enum_values is required (and non-empty) for an ENUM field."
+            )
+        if self.type != FieldType.ENUM and self.enum_values:
+            raise ValueError("enum_values is only valid for an ENUM field.")
+        return self
 
 
 def build_dynamic_schema(
@@ -61,7 +76,12 @@ def build_dynamic_schema(
             raise ValueError(f"Duplicate field name in schema: '{spec.name}'")
         seen.add(spec.name)
 
-        py_type = _TYPE_MAP[spec.type]
+        if spec.type == FieldType.ENUM:
+            # Literal, not a bare str, so out-of-vocabulary LLM output fails
+            # Pydantic validation instead of silently passing through.
+            py_type = Literal[tuple(spec.enum_values)]  # type: ignore[valid-type]
+        else:
+            py_type = _TYPE_MAP[spec.type]
         default = ... if spec.required else None
         if not spec.required:
             py_type = py_type | None

@@ -58,6 +58,41 @@ def test_extract_with_custom_schema_fields_success(mock_agent_cls):
     assert kwargs["schema"].__name__ == "DynamicExtractionSchema"
 
 
+@patch("schema_lab.api.CVExtractionAgent")
+def test_extract_with_enum_schema_field_success(mock_agent_cls):
+    mock_agent = MagicMock()
+    mock_agent.extract.return_value.model_dump.return_value = {"signal": "BUY"}
+    mock_agent_cls.return_value = mock_agent
+
+    payload = {
+        "raw_text": "Strong buy recommendation",
+        "schema_fields": [
+            {
+                "name": "signal",
+                "type": "enum",
+                "enum_values": ["BUY", "SELL", "HOLD"],
+            }
+        ],
+    }
+    response = client.post("/extract", json=payload)
+
+    assert response.status_code == 200
+    assert response.json()["extracted_data"]["signal"] == "BUY"
+
+
+def test_extract_enum_schema_field_without_enum_values_returns_422():
+    payload = {
+        "raw_text": "irrelevant",
+        "schema_fields": [{"name": "signal", "type": "enum"}],
+    }
+    response = client.post("/extract", json=payload)
+
+    # Caught by SchemaFieldSpec's own model_validator, at request-parsing
+    # time -- never reaches build_dynamic_schema.
+    assert response.status_code == 422
+    assert "enum_values is required" in response.text
+
+
 def test_extract_invalid_schema_fields_returns_422():
     payload = {
         "raw_text": "irrelevant",
