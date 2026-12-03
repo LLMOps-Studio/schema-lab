@@ -1,5 +1,6 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
+from llmops_common.client.base import langchain_ollama_kwargs
 from llmops_common.config.settings import settings
 from pydantic import BaseModel
 
@@ -25,6 +26,8 @@ class CVExtractionAgent:
             base_url=settings.OLLAMA_HOST,
             model=settings.OLLAMA_DEFAULT_MODEL,
             temperature=0.0,
+            # Sends LLM_API_KEY when the lab runs behind llmops-gateway.
+            **langchain_ollama_kwargs(),
         )
 
         # Enforcing the JSON schema
