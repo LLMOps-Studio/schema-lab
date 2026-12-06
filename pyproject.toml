@@ -15,7 +15,6 @@ dependencies = [
   "langchain>=0.3,<0.4",
   "langchain-core>=0.3,<0.4",
   "langchain-ollama>=0.3",
-  "streamlit>=1.32.0",
   "prometheus-client>=0.20.0",
   "pandas",
   "tqdm",
