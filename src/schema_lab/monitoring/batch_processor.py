@@ -5,10 +5,7 @@ from typing import Any
 
 import mlflow
 from llmops_common.logging.mlflow_logger import MLflowLogger
-from llmops_common.stats.proportions import (
-    format_proportion_with_ci,
-    wilson_score_interval,
-)
+from llmops_common.stats.proportions import WilsonScore
 from tqdm import tqdm
 
 from schema_lab.extraction.agent import CVExtractionAgent
@@ -89,7 +86,7 @@ class SchemaBatchProcessor:
 
         baseline = outputs[0]
         matches = sum(1 for output in outputs if output == baseline)
-        ci = wilson_score_interval(matches, n)
+        ci = WilsonScore.interval(matches, n)
 
         return {
             "determinism_matches": matches,
@@ -143,7 +140,7 @@ class SchemaBatchProcessor:
         success_rate = results["pass"] / results["total_processed"]
         # Wilson interval, not a bare rate, since a single batch run is often
         # too small a sample for a raw percentage to mean much on its own.
-        success_ci = wilson_score_interval(results["pass"], results["total_processed"])
+        success_ci = WilsonScore.interval(results["pass"], results["total_processed"])
         latency_stats = compute_latency_stats(latencies_seconds)
         determinism = self._check_determinism(dataset[0]["text"])
 
@@ -165,7 +162,7 @@ class SchemaBatchProcessor:
         mlflow.log_metrics(metrics)
         self.mlflow_logger.end_trace()
 
-        success_rate_display = format_proportion_with_ci(
+        success_rate_display = WilsonScore.format(
             results["pass"], results["total_processed"]
         )
         print("\n✅ Batch Validation Completed!")
@@ -179,7 +176,7 @@ class SchemaBatchProcessor:
             f"p99={latency_stats.p99:.2f}s (n={latency_stats.n})"
         )
         print(
-            f"🔁 Determinism: {format_proportion_with_ci(determinism['determinism_matches'], determinism['determinism_n'])}"
+            f"🔁 Determinism: {WilsonScore.format(determinism['determinism_matches'], determinism['determinism_n'])}"
         )
         print("🔗 Metrics successfully logged to MLflow.")
 

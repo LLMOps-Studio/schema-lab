@@ -18,13 +18,14 @@ class CVExtractionAgent:
     user-supplied field list -- so this isn't locked to resumes.
     """
 
-    def __init__(self, schema: type[BaseModel] | None = None):
+    def __init__(self, schema: type[BaseModel] | None = None, model: str | None = None):
         self.schema = schema or CVSchema
+        self.model = model or settings.OLLAMA_DEFAULT_MODEL
 
         # Initializing the LangChain ChatOllama client using global LLMOps settings
         self.llm = ChatOllama(
             base_url=settings.OLLAMA_HOST,
-            model=settings.OLLAMA_DEFAULT_MODEL,
+            model=self.model,
             temperature=0.0,
             # Sends LLM_API_KEY when the lab runs behind llmops-gateway.
             **GatewayAuth.langchain_ollama_kwargs(),

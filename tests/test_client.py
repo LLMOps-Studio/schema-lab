@@ -21,16 +21,21 @@ def test_extract_default_schema_success(mock_agent_cls):
         "years_of_experience": 5,
         "skills": ["Python", "SQL"],
     }
+    mock_agent.model = "phi3:mini"
     mock_agent_cls.return_value = mock_agent
 
-    response = client.post("/extract", json={"raw_text": "Jane Doe, 5 years..."})
+    response = client.post(
+        "/extract", json={"raw_text": "Jane Doe, 5 years...", "model": "phi3:mini"}
+    )
 
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "success"
     assert data["extracted_data"]["name"] == "Jane Doe"
+    assert data["model"] == "phi3:mini"
+    assert data["latency_s"] >= 0
     # No schema_fields supplied -> falls back to the built-in default schema.
-    mock_agent_cls.assert_called_once_with()
+    mock_agent_cls.assert_called_once_with(model="phi3:mini")
     mock_agent.extract.assert_called_once_with(text="Jane Doe, 5 years...")
 
 
@@ -131,3 +136,18 @@ def test_extract_handles_raw_dict_result(mock_agent_cls):
 
     assert response.status_code == 200
     assert response.json()["extracted_data"] == {"already": "a dict"}
+
+
+@patch("schema_lab.api.CVExtractionAgent")
+def test_empty_input_probe_reports_refusals(mock_agent_cls):
+    mock_agent = MagicMock()
+    mock_agent.model = "phi3:mini"
+    mock_agent.extract.return_value.model_dump.return_value = {"name": "John Doe"}
+    mock_agent_cls.return_value = mock_agent
+
+    response = client.post("/probe/empty-input", json={"inputs": ["", "N/A"]})
+
+    assert response.status_code == 200
+    report = response.json()
+    assert (report["n"], report["refused"]) == (2, 0)
+    assert {s["outcome"] for s in report["samples"]} == {"invented"}

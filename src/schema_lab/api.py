@@ -1,4 +1,5 @@
 import os
+import time
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -9,6 +10,7 @@ from pydantic import BaseModel
 # Assuming this is your core agent for extraction
 from schema_lab.extraction.agent import CVExtractionAgent
 from schema_lab.monitoring.metrics import record_extraction_result
+from schema_lab.probe import EmptyInputProbe, ProbeReport, ProbeRequest
 from schema_lab.schemas.dynamic_schema import SchemaFieldSpec, build_dynamic_schema
 
 app = FastAPI(
@@ -36,6 +38,8 @@ class ExtractionRequest(BaseModel):
     # CVSchema exactly as before (backward compatible). When provided, the
     # LLM is constrained to this schema instead.
     schema_fields: list[SchemaFieldSpec] | None = None
+    # A model name of the gateway; default OLLAMA_DEFAULT_MODEL.
+    model: str | None = None
 
 
 @app.get("/health")
@@ -57,11 +61,13 @@ def extract_data(request: ExtractionRequest) -> dict[str, Any]:
                 dynamic_schema = build_dynamic_schema(request.schema_fields)
             except ValueError as e:
                 raise HTTPException(status_code=422, detail=str(e))
-            agent = CVExtractionAgent(schema=dynamic_schema)
+            agent = CVExtractionAgent(schema=dynamic_schema, model=request.model)
         else:
-            agent = CVExtractionAgent()
+            agent = CVExtractionAgent(model=request.model)
 
+        started = time.perf_counter()
         results = agent.extract(text=request.raw_text)
+        latency_s = time.perf_counter() - started
 
         # Handle both Pydantic models and raw dicts gracefully
         parsed_results = (
@@ -69,7 +75,12 @@ def extract_data(request: ExtractionRequest) -> dict[str, Any]:
         )
 
         record_extraction_result(success=True)
-        return {"status": "success", "extracted_data": parsed_results}
+        return {
+            "status": "success",
+            "extracted_data": parsed_results,
+            "model": agent.model,
+            "latency_s": round(latency_s, 3),
+        }
     except HTTPException:
         # An invalid schema_fields definition (422) never reached a real
         # extraction attempt, so it isn't counted as a processed document.
@@ -79,3 +90,22 @@ def extract_data(request: ExtractionRequest) -> dict[str, Any]:
     except Exception as e:  # noqa: BLE001
         record_extraction_result(success=False, error_msg=str(e))
         raise HTTPException(status_code=500, detail=f"Schema extraction failed: {e!s}")
+
+
+@app.post(
+    "/probe/empty-input",
+    summary="Check if the model refuses inputs with no data or invents values",
+)
+def probe_empty_input(request: ProbeRequest) -> ProbeReport:
+    """Runs the extraction on inputs that hold no data (empty text, "N/A",
+    a greeting) and reports the refusal rate with its Wilson interval."""
+    try:
+        schema = (
+            build_dynamic_schema(request.schema_fields)
+            if request.schema_fields is not None
+            else None
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    agent = CVExtractionAgent(schema=schema, model=request.model)
+    return EmptyInputProbe(agent).run(request)
