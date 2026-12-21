@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import mlflow
-from llmops_common.logging.mlflow_logger import MLflowLogger
-from llmops_common.stats.proportions import WilsonScore
+from evenbeam_sdk.logging.mlflow_logger import MLflowLogger
+from evenbeam_sdk.stats.proportions import WilsonScore
 from tqdm import tqdm
 
 from schema_lab.extraction.agent import CVExtractionAgent
@@ -33,7 +33,7 @@ class SchemaBatchProcessor:
 
         self.agent = CVExtractionAgent()
 
-        # Connect to central MLflow instance from llmops-common
+        # Connect to central MLflow instance from evenbeam-sdk
         self.mlflow_logger = MLflowLogger(experiment_name="schema_lab")
 
     def load_data(self) -> list:

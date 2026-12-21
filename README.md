@@ -1,4 +1,15 @@
-# 🧪 Schema Lab
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/evenbeam/evenbeam/main/docs/brand/evenbeam-logo-dark.svg">
+    <img alt="Evenbeam" src="https://raw.githubusercontent.com/evenbeam/evenbeam/main/docs/brand/evenbeam-logo.svg" height="48">
+  </picture>
+</p>
+
+# evenbeam-schema
+
+> Part of **[Evenbeam](https://github.com/evenbeam/evenbeam)**: open-source platform to build, evaluate and safely ship LLM agents.
+
+_Formerly LLMOps Studio._
 
 ![Status](https://img.shields.io/badge/Status-Active-success)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -36,17 +47,21 @@ Run `/extract` against a batch of representative CVs to build these numbers for 
 ## Extension Points
 
 - **Schema**: `schema_lab/schemas/cv_schema.py` defines the target Pydantic model — swap it for any other extraction target (invoices, support tickets, ...).
-- **LLM Provider**: `settings.OLLAMA_HOST` / `settings.OLLAMA_DEFAULT_MODEL` come from `llmops_common.config.settings`, shared across all labs.
+- **LLM Provider**: `settings.OLLAMA_HOST` / `settings.OLLAMA_DEFAULT_MODEL` come from `evenbeam_sdk.config.settings`, shared across all labs.
 
 ## Setup
 
 ```bash
-cd ../../LLMOpsPlatform/llmops-platform && docker compose up -d ollama
+cd ../evenbeam-platform && docker compose up -d ollama
 
-cd ../../SchemaLab/schema-lab
+cd ../evenbeam-schema
 python -m venv .venv && source .venv/bin/activate  # .venv\Scripts\activate on Windows
 pip install -e .
 uvicorn schema_lab.api:app --reload --port 8004
 ```
 
-Or via the full stack (`docker compose up --build` from `LLMOpsPlatform/llmops-platform`), and interact through the **Schema Lab** tab in the [Studio UI](../../LLMOpsUI).
+Or via the full stack (`docker compose up --build` from `evenbeam-platform`), and interact through the **Schema Lab** tab in the [Studio UI](../evenbeam-ui).
+
+## License
+
+Evenbeam is licensed under the Apache License 2.0. Versions released before 2026-12-21 were published under the MIT License. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

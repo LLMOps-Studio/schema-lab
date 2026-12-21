@@ -1,6 +1,6 @@
 .PHONY: setup env format lint test clean
 
-ENV_NAME = schema-lab
+ENV_NAME = evenbeam-schema
 
 setup:
 	@echo "Creating micromamba environment..."

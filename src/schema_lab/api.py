@@ -2,9 +2,9 @@ import os
 import time
 from typing import Any
 
+from evenbeam_sdk.observability.instrumentation import instrument_app
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from llmops_common.observability.instrumentation import instrument_app
 from pydantic import BaseModel
 
 # Assuming this is your core agent for extraction
@@ -15,7 +15,7 @@ from schema_lab.schemas.dynamic_schema import SchemaFieldSpec, build_dynamic_sch
 
 app = FastAPI(
     title="Schema Lab API",
-    description="LLMOps laboratory for structured data extraction and schema validation.",
+    description="Evenbeam laboratory for structured data extraction and schema validation.",
     version="0.1.0",
 )
 instrument_app(app)

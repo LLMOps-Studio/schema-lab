@@ -1,7 +1,8 @@
 [project]
-name = "schema-lab"
+name = "evenbeam-schema"
 version = "0.1.0"
-description = "LLMOps laboratory for structured output reliability and drift detection."
+description = "Evenbeam laboratory for structured output reliability and drift detection."
+license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [
   { name = "Muhammet Ali Varlik", email = "iletisim.muhammetalivarlik@gmail.com" }
@@ -18,7 +19,7 @@ dependencies = [
   "prometheus-client>=0.20.0",
   "pandas",
   "tqdm",
-  "llmops-common"
+  "evenbeam-sdk"
 ]
 
 [project.optional-dependencies]
@@ -43,3 +44,5 @@ pythonpath = ["src"]
 
 [tool.hatch.metadata]
 allow-direct-references = true
+[tool.hatch.build.targets.wheel]
+packages = ["src/schema_lab"]

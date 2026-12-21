@@ -7,7 +7,7 @@ answer as a refusal only when no field has a value.
 
 from typing import Any, ClassVar
 
-from llmops_common.stats.proportions import WilsonScore
+from evenbeam_sdk.stats.proportions import WilsonScore
 
 from schema_lab.extraction.agent import CVExtractionAgent
 
