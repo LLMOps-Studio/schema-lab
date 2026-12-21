@@ -2,6 +2,7 @@
 name = "evenbeam-schema"
 version = "0.1.0"
 description = "Evenbeam laboratory for structured output reliability and drift detection."
+license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [
   { name = "Muhammet Ali Varlik", email = "iletisim.muhammetalivarlik@gmail.com" }
