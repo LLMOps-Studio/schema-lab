@@ -1,7 +1,7 @@
+from evenbeam_sdk.client.auth import GatewayAuth
+from evenbeam_sdk.config.settings import settings
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
-from llmops_common.client.auth import GatewayAuth
-from llmops_common.config.settings import settings
 from pydantic import BaseModel
 
 from schema_lab.schemas.cv_schema import CVSchema
@@ -22,12 +22,12 @@ class CVExtractionAgent:
         self.schema = schema or CVSchema
         self.model = model or settings.OLLAMA_DEFAULT_MODEL
 
-        # Initializing the LangChain ChatOllama client using global LLMOps settings
+        # Initializing the LangChain ChatOllama client using global Evenbeam settings
         self.llm = ChatOllama(
             base_url=settings.OLLAMA_HOST,
             model=self.model,
             temperature=0.0,
-            # Sends LLM_API_KEY when the lab runs behind llmops-gateway.
+            # Sends LLM_API_KEY when the lab runs behind evenbeam-gateway.
             **GatewayAuth.langchain_ollama_kwargs(),
         )
 

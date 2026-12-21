@@ -1,4 +1,4 @@
-name: schema-lab
+name: evenbeam-schema
 
 channels:
   - conda-forge

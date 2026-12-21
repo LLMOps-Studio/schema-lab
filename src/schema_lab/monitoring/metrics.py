@@ -1,6 +1,6 @@
 from prometheus_client import Counter, Gauge
 
-# Same metric names/labels as the old simulator so llmops-platform's
+# Same metric names/labels as the old simulator so evenbeam-platform's
 # existing Grafana dashboard (moved to monitoring/grafana/dashboards/ there)
 # keeps working unchanged, now fed by real traffic instead of a random loop.
 EXTRACTION_SUCCESS_RATE = Gauge(
