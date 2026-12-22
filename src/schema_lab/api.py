@@ -16,7 +16,7 @@ from schema_lab.schemas.dynamic_schema import SchemaFieldSpec, build_dynamic_sch
 app = FastAPI(
     title="Schema Lab API",
     description="Evenbeam laboratory for structured data extraction and schema validation.",
-    version="0.1.0",
+    version="1.0.0",
 )
 instrument_app(app)
 
