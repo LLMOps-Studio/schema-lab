@@ -11,56 +11,43 @@
 
 _Formerly LLMOps Studio._
 
-![Status](https://img.shields.io/badge/Status-Active-success)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![Stack](https://img.shields.io/badge/Stack-LangChain_%7C_Pydantic_%7C_Ollama-purple)
+**Tests if a model extracts valid structured data from text, and if it refuses text that has no data.**
 
-> Standalone laboratory for testing strict structured-output extraction from unstructured text.
+> This README uses ASD-STE100 Simplified Technical English.
 
-## Problem & Goal
+## How it works
 
-LLMs are unreliable at producing valid structured output on their own — free-form JSON generation drifts, drops fields, or hallucinates types under load. Schema Lab tests whether a given local model, driven through LangChain's structured-output binding, can reliably extract a fixed Pydantic schema (currently a CV/resume schema: name, role, years of experience, skills, ...) from raw unstructured text, and surfaces validation failures explicitly instead of silently coercing bad output.
+The lab asks the model for output in a Pydantic schema (LangChain structured output) and validates the answer. An answer that does not validate is an error, not a partial result. The default schema is a CV (name, role, years of experience, skills). A request can send its own fields (`schema_fields`).
 
-## Architecture
+## API
 
-```mermaid
-flowchart LR
-    Req["POST /extract<br/>{raw_text}"] --> Agent["CVExtractionAgent"]
-    Agent --> Prompt["ChatPromptTemplate<br/>extraction instructions"]
-    Prompt --> LLM["ChatOllama<br/>.with_structured_output(CVSchema)"]
-    LLM --> Validate{"Pydantic<br/>validation"}
-    Validate -->|pass| JSON["validated CVSchema JSON"]
-    Validate -->|fail| Error["ValidationError<br/>surfaced to caller"]
-```
-
-`with_structured_output` constrains generation to the target schema at the LangChain level, but Schema Lab's whole point is to *not* trust that blindly — validation failures are propagated as errors rather than swallowed, so drift is visible.
-
-## Concrete Metrics
-
-| Metric | Description |
+| Method and path | Function |
 |---|---|
-| Extraction success rate | % of inputs that produce a schema-valid response without raising `ValidationError` |
-| Field completeness | % of schema fields populated (vs. left null/inferred) per extraction |
+| `POST /extract` | `raw_text`, optional `schema_fields` and `model`. Gives `extracted_data`, the model and the latency. An invalid `schema_fields` gets 422. |
+| `POST /probe/empty-input` | Runs the extraction on inputs with no data (empty text, "N/A", a greeting). Gives the refusal rate with its Wilson 95% interval. An invented value counts as a failure. |
+| `GET /health`, `GET /metrics` | Liveness, Prometheus metrics (extraction success and failure counts). |
 
-Run `/extract` against a batch of representative CVs to build these numbers for your target model — they're highly dependent on model choice and prompt phrasing.
+## In Evenbeam
 
-## Extension Points
+The Schema page of evenbeam-ui has a schema builder and the empty-input probe. The Workflow Studio nodes are `schema_extract` and `schema_probe`.
 
-- **Schema**: `schema_lab/schemas/cv_schema.py` defines the target Pydantic model — swap it for any other extraction target (invoices, support tickets, ...).
-- **LLM Provider**: `settings.OLLAMA_HOST` / `settings.OLLAMA_DEFAULT_MODEL` come from `evenbeam_sdk.config.settings`, shared across all labs.
-
-## Setup
+## Run alone
 
 ```bash
-cd ../evenbeam-platform && docker compose up -d ollama
-
-cd ../evenbeam-schema
-python -m venv .venv && source .venv/bin/activate  # .venv\Scripts\activate on Windows
-pip install -e .
+pip install -e ".[dev]"
+export OLLAMA_HOST=http://localhost:8080 LLM_API_KEY=<gateway key>
 uvicorn schema_lab.api:app --reload --port 8004
 ```
 
-Or via the full stack (`docker compose up --build` from `evenbeam-platform`), and interact through the **Schema Lab** tab in the [Studio UI](../evenbeam-ui).
+All model calls go through [evenbeam-gateway](https://github.com/evenbeam/evenbeam-gateway). In the platform stack, the compose profile `lab-schema` starts the lab (`make up STACK="core ollama lab-schema"`). The API docs are at `http://localhost:8004/docs`.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+The tests use fakes for the model and the stores. They need no GPU and no model server.
 
 ## License
 
